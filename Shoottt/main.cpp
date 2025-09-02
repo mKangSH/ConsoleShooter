@@ -5,6 +5,7 @@
 #include <random>
 #include "Projectile.h"
 #include "Enemy.h"
+#include "ConsoleBigChar.h"
 
 void Initialize();
 void EnterLobby();
@@ -34,7 +35,7 @@ void EnterLobby()
 
 	while (true)
 	{
-		if (GetAsyncKeyState(VK_ESCAPE) & 0x0001)
+		if (GetKeyState(VK_ESCAPE) & 0x8000)
 		{
 			break;
 		}
@@ -76,24 +77,31 @@ void EnterLobby()
 
 void Cleanup()
 {
-
+	ConsoleUtility::Cleanup();
 }
 
 void RenderLobby(int selectedMenu)
 {
 	// Shoottt
-	const char* title =
-		"  _____ _                       _        _        _      \n"
-		" / ____| |                     | |      | |      | |     \n"
-		"| (___ | |___  _____  _____  __| |__  __| |__  __| |__   \n"
-		" \\___  | __  ||  _  ||  _  ||__   __||__   __||__   __| \n"
-		" ____) | | | || |_| || |_| |   | |__    | |__    | |__   \n"
-		"|_____/|_| |_||_____||_____|   |____|   |____|   |____|  \n"
-		"                                                         \n"
-		"                                                         \n";
+	using namespace ConsoleBigChar;
+	const char* bigCharArray[] = {
+		BigChar_S,
+		BigChar_H,
+		BigChar_O,
+		BigChar_O,
+		BigChar_T,
+		BigChar_T,
+		BigChar_T
+	};
+
+	int xPos = BigChar_Width * 0 + 5;
+	for (const char* bigChar : bigCharArray)
+	{
+		ConsoleUtility::PrintAt(xPos, 15, bigChar);
+		xPos += BigChar_Width + 2;
+	}
 
 	ConsoleUtility::SetTextColor(CC_DARKGRAY, CC_CYAN);
-	ConsoleUtility::PrintAt(20, 15, title);
 
 	const char* menu =
 		"1. Start Game\n\n"
@@ -103,23 +111,23 @@ void RenderLobby(int selectedMenu)
 	const char* selector = "->";
 	switch (selectedMenu)
 	{
-	case 0:
-	{
-		ConsoleUtility::PrintAt(35, 30, selector);
-	}
-	break;
+		case 0:
+		{
+			ConsoleUtility::PrintAt(35, 30, selector);
+		}
+		break;
 
-	case 1:
-	{
-		ConsoleUtility::PrintAt(35, 32, selector);
-	}
-	break;
+		case 1:
+		{
+			ConsoleUtility::PrintAt(35, 32, selector);
+		}
+		break;
 
-	case 2:
-	{
-		ConsoleUtility::PrintAt(35, 34, selector);
-	}
-	break;
+		case 2:
+		{
+			ConsoleUtility::PrintAt(35, 34, selector);
+		}
+		break;
 	}
 
 	ConsoleUtility::PrintAt(40, 30, menu);
@@ -128,6 +136,40 @@ void RenderLobby(int selectedMenu)
 
 void RenderOptions()
 {
+	using namespace ConsoleBigChar;
+	ConsoleUtility::SetTextColor(CC_DARKGRAY, CC_CYAN);
+
+	const char* bigCharArray[] = {
+		BigChar_O,
+		BigChar_P,
+		BigChar_T,
+		BigChar_I,
+		BigChar_O,
+		BigChar_N
+	};
+
+	int xPos = BigChar_Width * 0 + 5;
+	for (const char* bigChar : bigCharArray)
+	{
+		ConsoleUtility::PrintAt(xPos, 15, bigChar);
+		xPos += BigChar_Width + 5;
+	}
+
+	const char* options =
+		"Options are not available yet.\n\n"
+		"Press ESC to return to the main menu.\n";
+
+	ConsoleUtility::PrintAt(30, 30, options);
+	ConsoleUtility::PrintVerticalSeperator(100);
+	ConsoleUtility::Present();
+
+	while (true)
+	{
+		if (GetAsyncKeyState(VK_ESCAPE) & 0x8000)
+		{
+			break;
+		}
+	}
 }
 
 void StartGame()
@@ -142,23 +184,26 @@ void StartGame()
 	enemies.push_back(enemy2);
 	enemies.push_back(enemy3);
 
-	std::vector<Projectile> projectiles;
+	std::vector<Projectile> Projectiles;
 
 	ConsoleUtility::SetTextColor(CC_BLACK, CC_YELLOW);
 
 	LARGE_INTEGER frequency;
 	LARGE_INTEGER startTime;
-	LARGE_INTEGER endTime;
+	LARGE_INTEGER enemyShootTimer;
+	LARGE_INTEGER enemyCreateTimer;
 
 	QueryPerformanceFrequency(&frequency);
 	QueryPerformanceCounter(&startTime);
+	QueryPerformanceCounter(&enemyShootTimer);
+	QueryPerformanceCounter(&enemyCreateTimer);
 
 	std::default_random_engine generator;
 	std::uniform_int_distribution<int> distribution(0, 99);
 
 	while(true)
 	{
-		if (GetAsyncKeyState(VK_ESCAPE) & 0x0001)
+		if (GetKeyState(VK_ESCAPE) & 0x8000)
 		{
 			break;
 		}
@@ -166,93 +211,138 @@ void StartGame()
 		ConsoleUtility::UpdateScreenBufferInfo();
 		ConsoleUtility::SetTextColor(CC_DARKGRAY, CC_CYAN);
 
+		LARGE_INTEGER currentTime;
+		QueryPerformanceCounter(&currentTime);
+
+		double playerShootElapsedTime = static_cast<double>(currentTime.QuadPart - startTime.QuadPart) / frequency.QuadPart;
+		if (GetAsyncKeyState(VK_SPACE) & 0x8000 && playerShootElapsedTime >= 0.5)
+		{
+			QueryPerformanceCounter(&startTime);
+			Projectiles.push_back(Projectile(player.GetX() + 3, player.GetY() - 3, ProjectileOwnerType::Player));
+		}
+
+		double enemyCreateElapsedTime = static_cast<double>(currentTime.QuadPart - enemyCreateTimer.QuadPart) / frequency.QuadPart;
+		// 5초마다 새로운 적 생성
+		if (enemyCreateElapsedTime >= 2.5)
+		{
+			QueryPerformanceCounter(&enemyCreateTimer);
+			int enemyX = distribution(generator) % (ConsoleUtility::GetMapWidth() - 10);
+			int enemyY = distribution(generator) % (ConsoleUtility::GetMapHeight() / 2);
+			enemies.push_back(Enemy(enemyX, enemyY));
+		}
+
+		// 적의 총알 발사 쿨타임
+		bool isEnemyShoot = false;
+		double enemyShootElapsedTime = static_cast<double>(currentTime.QuadPart - enemyShootTimer.QuadPart) / frequency.QuadPart;
+		if (enemyShootElapsedTime >= 0.4)
+		{
+			// 70% 확률로 적이 총알 발사
+			QueryPerformanceCounter(&enemyShootTimer);
+			isEnemyShoot = (distribution(generator) < 70);
+		}
+
 		for (Enemy& enemy : enemies)
 		{
-			bool isEnemyExistLeftOfPlayer = (enemy.GetX() < player.GetX());
-			int probabilityOfMovingTowardsPlayer = isEnemyExistLeftOfPlayer ? 70 : 30;
-
-			if (distribution(generator) < probabilityOfMovingTowardsPlayer)
+			// Move
+			if (ConsoleUtility::CanMoveTo(enemy.GetX() + enemy.GetXSpeed(), enemy.GetY() + enemy.GetYSpeed(), enemy.GetBoundingWidth(), enemy.GetBoundingHeight()))
 			{
-				enemy.Move(-1, 0);
+				enemy.Move(0, 0);
 			}
 			else
 			{
-				enemy.Move(1, 0);
+				enemy.SetXSpeed(-enemy.GetXSpeed());
+				enemy.Move(0, 0);
+			}
+
+			if (isEnemyShoot)
+			{
+				Projectiles.push_back(Projectile(enemy.GetX() + 3, enemy.GetY() + 5, ProjectileOwnerType::Enemy));
 			}
 		}
 		
+		// 동시 입력이 가능하도록 if 문을 각각 처리
 		if (GetAsyncKeyState(VK_LEFT) & 0x8000)
 		{
-			player.Move(-1, 0);
+			if (ConsoleUtility::CanMoveTo(player.GetX() - 1, player.GetY(), player.GetBoundingWidth(), player.GetBoundingHeight()))
+			{
+				player.Move(-1, 0);
+			}
 		}
 		if (GetAsyncKeyState(VK_RIGHT) & 0x8000)
 		{
-			player.Move(1, 0);
+			if (ConsoleUtility::CanMoveTo(player.GetX() + 1, player.GetY(), player.GetBoundingWidth(), player.GetBoundingHeight()))
+			{
+				player.Move(1, 0);
+			}
 		}
 		if (GetAsyncKeyState(VK_UP) & 0x8000)
 		{
-			player.Move(0, -1);
+			if (ConsoleUtility::CanMoveTo(player.GetX(), player.GetY() - 1, player.GetBoundingWidth(), player.GetBoundingHeight()))
+			{
+				player.Move(0, -1);
+			}
 		}
 		if (GetAsyncKeyState(VK_DOWN) & 0x8000)
 		{
-			player.Move(0, 1);
-		}
-
-		QueryPerformanceCounter(&endTime);
-		double elapsedTime = static_cast<double>(endTime.QuadPart - startTime.QuadPart) / frequency.QuadPart;
-		// 스페이스바를 누르면 총알 발사 쿨타임이 필요함
-		if (GetAsyncKeyState(VK_SPACE) & 0x8000 && elapsedTime >= 1.0)
-		{
-			QueryPerformanceCounter(&startTime);
-
-			projectiles.push_back(Projectile(player.GetX() + 3, player.GetY() - 3));
-		}
-
-		player.Render();
-
-		for (Projectile& projectile : projectiles)
-		{
-			projectile.Move(0, -1);
-			
-			// 화면 밖으로 나가면 제거
-			if (projectile.GetY() < 0)
+			if (ConsoleUtility::CanMoveTo(player.GetX(), player.GetY() + 1, player.GetBoundingWidth(), player.GetBoundingHeight()))
 			{
-				projectile = projectiles.back();
-				projectiles.pop_back();
+				player.Move(0, 1);
 			}
 		}
 
-		for (Enemy& enemy : enemies)
+		for (Projectile& projectile : Projectiles)
 		{
-			for (Projectile& projectile : projectiles)
-			{
-				// 총알이 적과 충돌했는지 확인
-				if (projectile.GetX() >= enemy.GetX() && projectile.GetX() <= enemy.GetX() + 6 &&
-					projectile.GetY() >= enemy.GetY() && projectile.GetY() <= enemy.GetY() + 3)
-				{
-					// 충돌한 적 제거
-					enemy = enemies.back();
-					enemies.pop_back();
+			projectile.Move(0, 2);
 
-					// 충돌한 총알 제거
-					projectile = projectiles.back();
-					projectiles.pop_back();
+			// 화면 밖으로 나가면 제거
+			if (projectile.GetY() < 0 || projectile.GetY() >= ConsoleUtility::GetMapHeight())
+			{
+				projectile = Projectiles.back();
+				Projectiles.pop_back();
+				continue;
+			}
+
+			if (projectile.GetOwnerType() == ProjectileOwnerType::Player)
+			{
+				for (Enemy& enemy : enemies)
+				{
+					// 플레이어의 총알이 적과 충돌했는지 확인
+					if (projectile.CheckCollision(enemy))
+					{
+						// 충돌한 적 제거
+						enemy = enemies.back();
+						enemies.pop_back();
+
+						// 충돌한 총알 제거
+						projectile = Projectiles.back();
+						Projectiles.pop_back();
+					}
+				}
+			}
+			else
+			{
+				// 적의 총알이 플레이어와 충돌했는지 확인
+				if (projectile.CheckCollision(player))
+				{
+					// 게임 오버 처리 (여기서는 단순히 종료)
+					return;
 				}
 			}
 		}
 
+		player.Render();
+		
 		for (Enemy& enemy : enemies)
 		{
 			enemy.Render();
 		}
 
-		for (Projectile& projectile : projectiles)
+		for (Projectile& projectile : Projectiles)
 		{
 			projectile.Render();
 		}
 
 		ConsoleUtility::PrintVerticalSeperator(100);
-
 		ConsoleUtility::Present();
 	}
 }

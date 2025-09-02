@@ -48,14 +48,7 @@ void ConsoleUtility::Present()
 	{
 		for (int32_t x = 0; x < ScreenWidth; ++x)
 		{
-			if (BackBuffer[y * ScreenWidth + x] == NULL)
-			{
-				printf(" ");
-			}
-			else
-			{
-				printf("%c", BackBuffer[y * ScreenWidth + x]);
-			}
+			printf("%c", BackBuffer[y * ScreenWidth + x]);
 		}
 	}
 
@@ -76,7 +69,6 @@ void ConsoleUtility::Cleanup()
 		delete[] FrontBuffer;
 		FrontBuffer = nullptr;
 	}
-
 	if (BackBuffer)
 	{
 		delete[] BackBuffer;
@@ -97,20 +89,26 @@ void ConsoleUtility::SetTextColor(uint8_t BackgroundColor, uint8_t ForegroundCol
 
 void ConsoleUtility::PrintAt(int16_t X, int16_t Y, const char* string)
 {
-	int XPos = X;
-	size_t length = strlen(string);
+	int16_t x = X;
+	int16_t y = Y;
+	const size_t length = strlen(string);
+
 	for (size_t i = 0; i < length; ++i)
 	{
-		XPos++;
-
-		if (string[i] == '\n')
+		const char c = string[i];
+		if (c == '\n')
 		{
-			XPos = X;
-			++Y;
+			x = X;
+			++y;
 			continue;
 		}
 
-		BackBuffer[Y * ScreenWidth + XPos] = string[i];
+		if (y >= 0 && y < ScreenHeight && x >= 0 && x < ScreenWidth)
+		{
+			BackBuffer[y * ScreenWidth + x] = c;
+		}
+
+		++x;
 	}
 }
 
@@ -122,11 +120,29 @@ void ConsoleUtility::PrintVerticalSeperator(int16_t X)
 	}
 }
 
+bool ConsoleUtility::CanMoveTo(int32_t X, int32_t Y, int32_t BoundingWidth, int32_t BoundingHeight)
+{
+	if (X < 0 || X + BoundingWidth > MapWidth || Y < 0 || Y + BoundingHeight > MapHeight)
+	{
+		return false;
+	}
+	else
+	{
+		return true;
+	}
+}
+
 void ConsoleUtility::CreateSwapChain()
 {
-	FrontBuffer = new char[ScreenWidth * ScreenHeight]; \
-	ZeroMemory(FrontBuffer, ScreenWidth * ScreenHeight);
-
+	FrontBuffer = new char[ScreenWidth * ScreenHeight];
+	for (int32_t i = 0; i < ScreenWidth * ScreenHeight; ++i)
+	{
+		FrontBuffer[i] = ' ';
+	}
+	
 	BackBuffer = new char[ScreenWidth * ScreenHeight];
-	ZeroMemory(BackBuffer, ScreenWidth * ScreenHeight);
+	for (int32_t i = 0; i < ScreenWidth * ScreenHeight; ++i)
+	{
+		BackBuffer[i] = ' ';
+	}
 }

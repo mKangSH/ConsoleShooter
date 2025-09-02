@@ -11,6 +11,7 @@ public:
 
 public:
 	virtual void Move(int deltaX, int deltaY) override;
+	virtual void Update() override;
 	virtual void Render() override;
 	virtual void Clear() override;
 };

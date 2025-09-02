@@ -139,6 +139,7 @@
     <ClCompile Include="Projectile.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ConsoleBigChar.h" />
     <ClInclude Include="ConsoleObject.h" />
     <ClInclude Include="ConsoleUtility.h" />
     <ClInclude Include="Enemy.h" />

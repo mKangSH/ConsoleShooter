@@ -8,10 +8,18 @@
     <ClCompile Include="pch.cpp">
       <Filter>Utility</Filter>
     </ClCompile>
-    <ClCompile Include="Player.cpp" />
-    <ClCompile Include="Projectile.cpp" />
-    <ClCompile Include="ConsoleObject.cpp" />
-    <ClCompile Include="Enemy.cpp" />
+    <ClCompile Include="ConsoleObject.cpp">
+      <Filter>Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy.cpp">
+      <Filter>Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Player.cpp">
+      <Filter>Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Projectile.cpp">
+      <Filter>Object</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ConsoleUtility.h">
@@ -20,14 +28,28 @@
     <ClInclude Include="pch.h">
       <Filter>Utility</Filter>
     </ClInclude>
-    <ClInclude Include="Player.h" />
-    <ClInclude Include="Projectile.h" />
-    <ClInclude Include="ConsoleObject.h" />
-    <ClInclude Include="Enemy.h" />
+    <ClInclude Include="ConsoleObject.h">
+      <Filter>Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy.h">
+      <Filter>Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Player.h">
+      <Filter>Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Projectile.h">
+      <Filter>Object</Filter>
+    </ClInclude>
+    <ClInclude Include="ConsoleBigChar.h">
+      <Filter>Utility</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Utility">
       <UniqueIdentifier>{06a2a2ad-bbf2-46dd-840b-6faf170763fb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object">
+      <UniqueIdentifier>{7bebdc9b-f0eb-4178-8e5c-0d6473934f56}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

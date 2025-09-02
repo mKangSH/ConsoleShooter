@@ -37,6 +37,10 @@ public:
 	static void SetTextColor(uint8_t BackgroundColor, uint8_t ForegroundColor);
 	static void PrintAt(int16_t X, int16_t Y, const char* string);
 	static void PrintVerticalSeperator(int16_t X);
+	static bool CanMoveTo(int32_t X, int32_t Y, int32_t BoundingWidth, int32_t BoundingHeight);
+
+	static int32_t GetMapWidth() { return MapWidth; }
+	static int32_t GetMapHeight() { return MapHeight; }
 
 private:
     static void CreateSwapChain();
@@ -44,6 +48,9 @@ private:
 private:
 	static const int32_t ScreenWidth = 160;
 	static const int32_t ScreenHeight = 60;
+
+    static const int32_t MapWidth = 100;
+	static const int32_t MapHeight = 60;
 
 private:
 	static char* FrontBuffer;
